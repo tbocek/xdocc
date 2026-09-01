@@ -1,25 +1,28 @@
-# WebDAV for Caddy
+# caddy-ocdav
 
-This package implements a simple WebDAV handler module for Caddy.
+A WebDAV handler module for Caddy that honours `X-OC-Mtime`.
 
-> [!NOTE]
-> This is not an official repository of the [Caddy Web Server](https://github.com/caddyserver) organization.
+rclone and the ownCloud/Nextcloud clients send the file's modification time
+along with the upload. A plain WebDAV server ignores it, so every uploaded file
+carries the time of the upload rather than the time it was written, and the
+next sync cannot tell what changed. This module stores the time the client
+asked for, and answers the `PUT` with the same ETag a later `PROPFIND` reports.
+
+It covers `PUT`, `COPY`, and the `MOVE` that puts a chunked upload in place. A
+request without the header, or with one that does not parse, behaves like any
+other WebDAV server. When the time was taken, the response says so with
+`X-OC-MTime: accepted`.
 
 ## Compiling
 
-The recommended way is to use [xcaddy](https://github.com/caddyserver/xcaddy):
-
 ```sh
-xcaddy build --with github.com/mholt/caddy-webdav
+xcaddy build --with github.com/tbocek/caddy-ocdav
 ```
 
-Alternatively ou can clone and build and run like this:
-
-1. Clone `git clone https://github.com/mholt/caddy-webdav.git`
-2. In the project folder, run `xcaddy` just like you would run `caddy`.
-   For example: `xcaddy list-modules` and you should see the `webdav` modules.
-
 ## Syntax
+
+The module registers as `http.handlers.webdav` under the directive name
+`webdav`, so a Caddyfile written for [mholt/caddy-webdav][up] works unchanged.
 
 ```
 webdav [<matcher>] {
@@ -28,7 +31,8 @@ webdav [<matcher>] {
 }
 ```
 
-Because this directive does not come standard with Caddy, you need to [put the directive in order](https://caddyserver.com/docs/caddyfile/options). The correct place is up to you, but usually putting it near the end works if no other terminal directives match the same requests. It's common to pair a webdav handler with a `file_server`, so ordering it just before is often a good choice:
+`webdav` is not a standard directive, so it needs
+[an order](https://caddyserver.com/docs/caddyfile/options):
 
 ```
 {
@@ -36,67 +40,32 @@ Because this directive does not come standard with Caddy, you need to [put the d
 }
 ```
 
-Alternatively, you may use `route` to order it the way you want. For example:
+`prefix` is needed when the share is mounted below the site root, because
+WebDAV answers with absolute paths:
 
 ```
-localhost
-
-root * /srv
-
-route {
-	rewrite /dav /dav/
-	webdav /dav/* {
+handle /dav/* {
+	webdav {
+		root /srv/site
 		prefix /dav
 	}
-	file_server
 }
 ```
 
-The `prefix` directive is optional but has to be used if a webdav share is used in combination with matchers or path manipulations. This is because webdav uses absolute paths in its response. There exist a similar issue when using reverse proxies, see [The "subfolder problem", OR, "why can't I reverse proxy my app into a subfolder?"](https://caddy.community/t/the-subfolder-problem-or-why-cant-i-reverse-proxy-my-app-into-a-subfolder/8575).
-
-```
-webdav /some/path/match/* {
-	root /path
-	prefix /some/path/match
-}
-```
-
-If you want to serve WebDAV and directory listing under same path (similar behaviour as in Apache and Nginx), you may use [Request Matchers](https://caddyserver.com/docs/caddyfile/matchers) to filter out GET requests and pass those to [file_server](https://caddyserver.com/docs/caddyfile/directives/file_server).
-
-Example with authenticated WebDAV and directory listing under the same path:
-
-```
-@get method GET HEAD
-
-route {
-    basicauth {
-        username hashed_password_base64
-    }
-    file_server @get browse
-    webdav
-}
-```
-
-Or, if you want to create a public listing, but keep WebDAV behind authentication:
-
-```
-@notget not method GET HEAD
-
-route @notget {
-    basicauth {
-        username hashed_password_base64
-    }
-    webdav
-}
-file_server browse
-```
+`GET` and `HEAD` on a collection are answered as `PROPFIND`, which RFC 4918
+§9.4 allows. To serve a browsable listing instead, match those methods off to
+`file_server` before the `webdav` handler sees them.
 
 ## Permissions
 
-To use the WebDAV PUT command, the caddy process needs to be able to write to the storage directory. On Linux, this ordinarily means that the directory needs to be owned by the `caddy` user, or it must be world-writable (the `w` permission needs to be set for other).
-
-Additionally, if running caddy via a systemd, it may be necessary to add the storage directory to the `ReadWriteDirectories` option of the service. For details, see [this issue](https://github.com/mholt/caddy-webdav/issues/21#issue-811534672).
+Caddy has to be able to write to `root`. Under systemd that may also mean
+adding the directory to `ReadWriteDirectories`.
 
 ## Credit
 
-Special thanks to @hacdias for making caddy-webdav for Caddy 1, from which this work is derived: https://github.com/hacdias/caddy-webdav
+Derived from [mholt/caddy-webdav][up], which is derived from @hacdias'
+caddy-webdav for Caddy 1, and Apache-2.0 like both of them. The changes: the
+`X-OC-Mtime` support in `ocmtime.go` and the one line in `ocdav.go` that wires
+it in, the module path, and a Caddy version new enough that `go test` builds.
+
+[up]: https://github.com/mholt/caddy-webdav

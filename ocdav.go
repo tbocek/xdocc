@@ -12,10 +12,13 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-// Package webdav implements a WebDAV server handler module for Caddy.
+// Package ocdav implements a WebDAV server handler module for Caddy that
+// honours the X-OC-Mtime header, so a file arrives with the time it was
+// written rather than the time it was uploaded. See ocmtime.go.
 //
-// Derived from work by Henrique Dias: https://github.com/hacdias/caddy-webdav
-package webdav
+// Derived from github.com/mholt/caddy-webdav, which is derived from work by
+// Henrique Dias: https://github.com/hacdias/caddy-webdav
+package ocdav
 
 import (
 	"context"
@@ -34,7 +37,9 @@ func init() {
 	caddy.RegisterModule(WebDAV{})
 }
 
-// WebDAV implements an HTTP handler for responding to WebDAV clients.
+// WebDAV implements an HTTP handler for responding to WebDAV clients. It
+// registers under the module ID and directive name the upstream module uses,
+// so a Caddyfile written for that one needs no change.
 type WebDAV struct {
 	// The root directory out of which to serve files. If
 	// not specified, `{http.vars.root}` will be used if
@@ -89,7 +94,7 @@ func (wd WebDAV) ServeHTTP(w http.ResponseWriter, r *http.Request, next caddyhtt
 
 	wdHandler := webdav.Handler{
 		Prefix:     prefix,
-		FileSystem: webdav.Dir(root),
+		FileSystem: withOCMtime(webdav.Dir(root), w, r),
 		LockSystem: wd.lockSystem,
 		Logger: func(req *http.Request, err error) {
 			if err == nil {
