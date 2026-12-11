@@ -119,6 +119,10 @@ type compiler struct {
 	// Only the walk goroutine touches it, so it needs no lock.
 	claimed map[string]bool
 
+	// warned holds the dead links already reported, so an item rendered on
+	// its own page and in a listing says so once. Only the walk touches it.
+	warned map[string]bool
+
 	// noSymlink is set once symlinking has failed, so a file system without
 	// symlinks costs one failed attempt and not one per file.
 	noSymlink bool
@@ -210,6 +214,7 @@ func (s *Site) Compile() (Result, error) {
 		site:     s,
 		produced: map[string]bool{},
 		claimed:  map[string]bool{},
+		warned:   map[string]bool{},
 		pool:     newPool(s.Workers()),
 	}
 	walkErr := c.compileDir(s.Root)
@@ -387,6 +392,17 @@ func (c *compiler) render(item, page *Item, depth int) (*Data, error) {
 	raw, rawMarkdown, err := c.content(item, page, depth)
 	if err != nil {
 		return nil, err
+	}
+	switch item.Handler() {
+	case HandlerMarkdown, HandlerHTML:
+		// links written against the source tree point at what it publishes;
+		// a .link file's content is other items, rewritten when they were
+		pageDir := page
+		if !pageDir.IsDir {
+			pageDir = pageDir.Parent
+		}
+		raw = template.HTML(c.rewriteHTML(string(raw), item, pageDir))
+		rawMarkdown = c.rewriteMarkdown(rawMarkdown, item, pageDir)
 	}
 	data.Content = substitute(string(raw), item, data.Root)
 	// every item that has content goes through the same template, and the
