@@ -106,7 +106,7 @@ func parseShow(props Props, handler string, where string) Show {
 		return fallback
 	}
 	var show Show
-	for _, part := range strings.Split(value, "-") {
+	for part := range strings.SplitSeq(value, "-") {
 		switch strings.TrimSpace(part) {
 		case "page":
 			show.Page = true

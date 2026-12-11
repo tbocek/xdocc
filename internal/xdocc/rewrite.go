@@ -190,7 +190,7 @@ func relativeURL(fromDir, target string) string {
 // not second-guessed.
 func (c *compiler) warnLink(item *Item, link, decoded string) {
 	looksLikeSource := false
-	for _, segment := range strings.Split(decoded, "/") {
+	for segment := range strings.SplitSeq(decoded, "/") {
 		if segment != "." && segment != ".." && ParseName(segment).HasOrder {
 			looksLikeSource = true
 			break

@@ -49,7 +49,7 @@ type linkSpec struct {
 // "limit=".
 func parseLink(body []byte) linkSpec {
 	spec := linkSpec{}
-	for _, line := range strings.Split(string(body), "\n") {
+	for line := range strings.SplitSeq(string(body), "\n") {
 		line = strings.TrimSpace(line)
 		if line == "" || strings.HasPrefix(line, "#") {
 			continue
@@ -64,7 +64,7 @@ func parseLink(body []byte) linkSpec {
 		value = strings.TrimSpace(value)
 		switch key {
 		case "url", "urls", "link":
-			for _, pattern := range strings.Split(value, ",") {
+			for pattern := range strings.SplitSeq(value, ",") {
 				if pattern = strings.TrimSpace(pattern); pattern != "" {
 					spec.patterns = append(spec.patterns, pattern)
 				}

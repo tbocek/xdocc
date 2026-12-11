@@ -78,8 +78,7 @@ func TestWatchPicksUpTemplateChanges(t *testing.T) {
 		t.Fatal(err)
 	}
 	site.SetCache(OpenCache(""))
-	ctx, cancel := context.WithCancel(context.Background())
-	defer cancel()
+	ctx := t.Context()
 	go site.Watch(ctx)
 
 	read := func() string {

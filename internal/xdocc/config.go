@@ -39,7 +39,7 @@ func LoadXdocc(path string) (Props, error) {
 func parseYAMLProps(data []byte) (Props, error) {
 	props := Props{}
 	var out bytes.Buffer
-	for _, line := range strings.Split(string(data), "\n") {
+	for line := range strings.SplitSeq(string(data), "\n") {
 		trimmed := strings.TrimSpace(line)
 		if trimmed == "" || strings.HasPrefix(trimmed, "#") {
 			continue
@@ -48,7 +48,7 @@ func parseYAMLProps(data []byte) (Props, error) {
 		// item. It may carry a value ("layout=wide") and several may share a
 		// line, separated like in a filename ("nav|show=list-link").
 		if trimmed == line && !strings.Contains(trimmed, ":") && !strings.HasPrefix(trimmed, "-") {
-			for _, token := range strings.Split(trimmed, "|") {
+			for token := range strings.SplitSeq(trimmed, "|") {
 				if token = strings.TrimSpace(token); token != "" {
 					key, value, _ := strings.Cut(token, "=")
 					props.Set(key, value)

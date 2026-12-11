@@ -229,7 +229,7 @@ func (n *Name) parseProps(firstPipe, firstBracket int) {
 		}
 		start = firstPipe + 1
 	}
-	for _, token := range strings.Split(n.Base[start:], "|") {
+	for token := range strings.SplitSeq(n.Base[start:], "|") {
 		if token = strings.TrimSpace(token); token == "" {
 			continue
 		}

@@ -1,5 +1,3 @@
-version: '3.8'
-
 services:
   # generates the site; listens on nothing, so it carries no caddy labels
   xdocc:

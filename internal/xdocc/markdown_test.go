@@ -2,6 +2,7 @@ package xdocc
 
 import (
 	"log"
+	"maps"
 	"os"
 	"path/filepath"
 	"strings"
@@ -17,9 +18,7 @@ func mdBuild(t *testing.T, files map[string]string) *build {
 		".templates/item.html": `<div>{{ data.Content }}</div>`,
 		".templates/list.html": `{% for x in data.Items %}{{ x.Content }}{% endfor %}`,
 	}
-	for name, content := range files {
-		base[name] = content
-	}
+	maps.Copy(base, files)
 	return newBuild(t, base)
 }
 
