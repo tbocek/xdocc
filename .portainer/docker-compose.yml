@@ -1,7 +1,7 @@
 services:
   # generates the site; listens on nothing, so it carries no caddy labels
   xdocc:
-    image: ghcr.io/tbocek/xdocc:v19
+    image: ghcr.io/tbocek/xdocc:v20
 
     user: "1000:1000"
     volumes:
@@ -10,7 +10,7 @@ services:
 
   # serves what xdocc generated, and takes the source in over WebDAV
   web:
-    image: ghcr.io/tbocek/xdocc-caddy:v19
+    image: ghcr.io/tbocek/xdocc-caddy:v20
     networks:
       - default
       - web
@@ -41,7 +41,7 @@ networks:
 configs:
   caddyfile:
     file: ./Caddyfile
-    name: xdocc-caddyfile-v19
+    name: xdocc-caddyfile-v20
 
 secrets:
   DSL_WEBDAV_USER:
