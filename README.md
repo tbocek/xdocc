@@ -871,31 +871,6 @@ the same place. `symlink: false` in the root `.xdocc` makes the output standalon
 that mount go. And since the volumes are local, both services have to run on the same
 node — one host, or a `placement` constraint on each.
 
-### As a systemd unit
-
-`contrib/xdocc.service` is a systemd unit for the watching mode:
-
-```ini
-[Service]
-ExecStart=/usr/local/bin/xdocc -s /srv/xdocc/site -o /srv/www/site -c ${CACHE_DIRECTORY}/cache.gob -w
-CacheDirectory=xdocc
-Restart=on-failure
-```
-
-```
-install -m 755 xdocc /usr/local/bin/xdocc
-install -m 644 contrib/xdocc.service /etc/systemd/system/xdocc.service
-systemctl daemon-reload && systemctl enable --now xdocc
-journalctl -u xdocc -f
-```
-
-`CacheDirectory=xdocc` gives the service `/var/cache/xdocc` and passes it in
-`$CACHE_DIRECTORY`, so a restart is not a full rebuild. The unit runs unprivileged and
-hardened (`ProtectSystem=strict`, `NoNewPrivileges`, an empty capability set, and the
-output directory as the only writable path). To publish after every build, add an
-`ExecStartPost=` of your own or let the output directory be what the web server
-serves.
-
 ### Cutting a release
 
 Versions count up one at a time — v1, v2, v3 — so a release needs no decision about what

@@ -48,8 +48,10 @@ jobs:
           tags: |
             ghcr.io/${{ github.repository }}:${{ github.ref_name }}
             ghcr.io/${{ github.repository }}:latest
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
+          # each image keeps its own cache: without a scope both land in the
+          # default one and overwrite each other
+          cache-from: type=gha,scope=image
+          cache-to: type=gha,mode=max,scope=image
 
   # Caddy with the WebDAV module linked in, for the Portainer stack. Its
   # contents have nothing to do with the xdocc version; it carries the tag so
@@ -73,5 +75,5 @@ jobs:
           tags: |
             ghcr.io/${{ github.repository }}-caddy:${{ github.ref_name }}
             ghcr.io/${{ github.repository }}-caddy:latest
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
+          cache-from: type=gha,scope=caddy
+          cache-to: type=gha,mode=max,scope=caddy
