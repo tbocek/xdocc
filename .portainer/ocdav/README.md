@@ -15,9 +15,15 @@ other WebDAV server. When the time was taken, the response says so with
 
 ## Compiling
 
+The module is part of [xdocc](https://github.com/tbocek/xdocc) and built from
+this directory by [`.portainer/Dockerfile`](../Dockerfile):
+
 ```sh
-xcaddy build --with github.com/tbocek/caddy-ocdav
+xcaddy build --with github.com/tbocek/caddy-ocdav=./ocdav
 ```
+
+It used to live in its own repository, github.com/tbocek/caddy-ocdav, whose
+tags up to v1.1.0 still resolve for builds that name them.
 
 ## Syntax
 

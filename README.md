@@ -838,8 +838,9 @@ because WebDAV answers PROPFIND with absolute paths, which means the prefix cann
 simply be stripped — the Caddyfile matches `/dav/*` without stripping and passes
 `prefix /dav` to the module, and the site itself never sees those requests. That
 needs a Caddy with the module compiled in — plugins are Go packages linked into the
-binary — so [`.portainer/Dockerfile`](.portainer/Dockerfile) runs `xcaddy build --with
-github.com/mholt/caddy-webdav` and the release workflow pushes the result as
+binary — so [`.portainer/Dockerfile`](.portainer/Dockerfile) builds it in with `xcaddy` from
+[`.portainer/ocdav`](.portainer/ocdav), a WebDAV module that keeps the modification
+times rclone sends, and the release workflow pushes the result as
 `ghcr.io/tbocek/xdocc-caddy:latest`.
 
 The credentials are **Swarm secrets**, made in Portainer under *Secrets* before the

@@ -18,6 +18,9 @@ jobs:
         with:
           go-version-file: go.mod
       - run: go vet ./... && go test ./...
+      # the caddy module is a module of its own, which ./... does not reach
+      - run: go vet ./... && go test ./...
+        working-directory: .portainer/ocdav
       - run: |
           CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -trimpath \
             -ldflags "-s -w -X main.version=$GITHUB_REF_NAME" \
